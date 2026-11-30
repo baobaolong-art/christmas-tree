@@ -2,7 +2,7 @@
 
 一棵用粒子堆出来的圣诞树，站在极光下的雪原上。螺旋光带绕着树身向上流动，树顶悬着一颗棱形星。
 
-**纯前端，单文件，打开即看。**
+**纯前端，无需后端。**
 
 ![preview](screenshots/preview.png)
 
@@ -12,31 +12,65 @@
 
 仓库：https://github.com/qinshihuang1051-art/christmas-tree
 
-## 本地打开
+## 两个版本，按场景选
 
-下载 `index.html`，双击即可。不需要装环境、不需要起服务器。
+| 文件 | 依赖 | 适合 |
+|---|---|---|
+| `index.html` | Three.js + Google Fonts（CDN） | 联网环境、GitHub Pages |
+| `offline.html` + `vendor/` | 无，全部本地 | 断网、内网、离线演示 |
+
+### 用 `index.html`
+双击即可，但**需要联网**（首次约 2–3 秒从 CDN 拉取 Three.js 与字体）。
+
+### 用 `offline.html`
+所有依赖已放在 `vendor/`（共 12 个文件 / 1.29 MB），断网也能跑。
+
+浏览器出于安全策略，**不允许 `file://` 页面用 ES Module 加载本地脚本**，所以直接双击 `offline.html` 会白屏。三种正确打开方式：
+
+**① 命令行带参数**
+
+```bat
+chrome.exe --allow-file-access-from-files "file:///路径/offline.html"
+```
+
+**② 建一个快捷方式**（Windows）
+
+- 目标：`chrome.exe`
+- 参数：`--allow-file-access-from-files "file:///E:/你的路径/offline.html" --new-window`
+
+**③ 起一个静态服务**
+
+```bash
+python -m http.server 8080
+# 然后访问 http://localhost:8080/offline.html
+```
 
 ## 技术
 
 | 项 | 说明 |
 |---|---|
-| 渲染 | Three.js `0.161.0`（ES Module，通过 importmap 从 CDN 加载） |
+| 渲染 | Three.js `0.161.0`（ES Module + importmap） |
 | 粒子 | `THREE.Points` + 自定义 `ShaderMaterial`，按圆锥体分布生成位置与随机相位 |
 | 光带 | 沿锥面参数化的螺旋曲线，顶点着色器内逐点采样 |
 | 后期 | `EffectComposer` + `RenderPass` + `UnrealBloomPass` + `OutputPass` 泛光 |
 | 背景 | 极光为多层噪声条带，雪山与冰面是程序化几何 |
-| 字体 | Google Fonts `Great Vibes`（标题手写体） |
-| 体积 | 单文件约 52 KB |
+| 字体 | `Great Vibes`（离线版已本地化为 `vendor/great-vibes.woff2`） |
 
-## 依赖说明
+## 目录
 
-页面从 CDN 加载两样东西：
-
-- `https://cdn.jsdelivr.net/npm/three@0.161.0/` —— Three.js 与后期处理模块
-- `https://fonts.googleapis.com/css2?family=Great+Vibes` —— 标题字体
-
-**首次打开需要联网。** 如果所在网络访问不了这两个域名，把 CDN 换成国内镜像即可：
-改 `index.html` 顶部的 `importmap`（`three` 与 `three/addons/` 两条）和 `<link href="...fonts.googleapis.com...">` 那一行。
+```
+.
+├── index.html            CDN 版（Pages 入口）
+├── offline.html          离线版
+├── vendor/               离线依赖
+│   ├── three.module.js
+│   ├── great-vibes.woff2
+│   ├── postprocessing/   EffectComposer / RenderPass / UnrealBloomPass / OutputPass / ShaderPass / MaskPass / Pass
+│   └── shaders/          Copy / Output / LuminosityHighPass
+├── christmas-tree.html   同 index.html 的副本，便于直接下载
+├── screenshots/
+└── LICENSE
+```
 
 ## 自定义
 
@@ -50,8 +84,10 @@
 | 光带圈数 | 搜 `TURNS` |
 | 配色 | 搜 `new THREE.Color(` 或着色器里的 `vec3` |
 
+改完记得同步 `offline.html`（两处差异只在 `importmap` 与字体声明）。
+
 ## 许可
 
 MIT License，见 [LICENSE](LICENSE)。
 
-页面用到的 Three.js 遵循 MIT，`Great Vibes` 字体遵循 SIL Open Font License。
+Three.js 遵循 MIT；`Great Vibes` 字体遵循 SIL Open Font License。
